@@ -1,5 +1,5 @@
 from datasets import load_dataset, load_from_disk
-from transformers import AutoModelForCausalLM,AutoTokenizer,Trainer,TrainingArguments,DataCollatorForLanguageModeling
+from transformers import AutoModelForCausalLM,AutoTokenizer,Trainer,TrainingArguments
 import torch
 import pdb
 import pickle,json,gc,os
@@ -8,6 +8,7 @@ from torch.optim import AdamW
 from transformers import get_scheduler
 from tqdm.auto import tqdm
 import evaluate
+from trl import SFTTrainer
 from peft import LoraConfig, get_peft_model
 
 dataset_name = "wikimedia/wikipedia"
@@ -58,11 +59,6 @@ else:
 
 if indices is not None:
     tokenized_dataset = Subset(tokenized_dataset, indices)
-
-data_collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False) # Causal LM
-train_dataloader = DataLoader(
-    tokenized_dataset, shuffle=True, batch_size=batch_size, collate_fn=data_collator
-)
 
 training_args = TrainingArguments(
     output_dir=save_directory,
