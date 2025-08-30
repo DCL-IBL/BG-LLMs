@@ -73,7 +73,6 @@ training_args = TrainingArguments(
 trainer = SFTTrainer(
     model=llm,
     train_dataset=tokenized_dataset,
-    tokenizer=tokenizer,
     args=training_args,
 )
 trainer.train()
