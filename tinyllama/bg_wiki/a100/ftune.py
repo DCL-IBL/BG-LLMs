@@ -25,7 +25,6 @@ print(f"Loading model {llm_name}")
 llm = AutoModelForCausalLM.from_pretrained(
     llm_name,
     device_map="auto",
-    max_memory=max_memory_map,
     torch_dtype=torch.float16,
     attn_implementation="eager"
 )
