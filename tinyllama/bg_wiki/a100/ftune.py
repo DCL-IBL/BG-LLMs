@@ -23,12 +23,7 @@ indices = None
 
 # Load pretrained model
 print(f"Loading model {llm_name}") 
-llm = AutoModelForCausalLM.from_pretrained(
-    llm_name,
-    device_map="auto",
-    torch_dtype=torch.float16,
-    attn_implementation="eager"
-)
+llm = AutoModelForCausalLM.from_pretrained(llm_name,device_map="auto")
 tokenizer = AutoTokenizer.from_pretrained(llm_name)
 
 # Setup LoRA
@@ -67,8 +62,6 @@ training_args = TrainingArguments(
     num_train_epochs=3,            # how many times to go over the dataset
     learning_rate=2e-4,            # starting LR for LoRA adapters (often higher since only adapters update)
     fp16=True,                     # use mixed precision on supporting hardware
-    evaluation_strategy="steps",   # when to evaluate (set to "epoch" or "steps")
-    save_strategy="steps",         # when to save model checkpoints
     logging_steps=20,              # log progress every N steps
     save_steps=200,                # save every N steps
     eval_steps=200,                # evaluate every N steps
