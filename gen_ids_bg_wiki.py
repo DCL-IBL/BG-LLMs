@@ -7,41 +7,49 @@ import pickle
 import pdb
 from datasets import load_dataset
 
-model_name = "llama3"
+from transformers import AutoModelForCausalLM,AutoTokenizer,Trainer,TrainingArguments,DataCollatorForLanguageModeling
+import torch
 
-class ObjectInteraction(BaseModel):
-    user: str
-    model: str
-    
-class ObjectDiag(BaseModel):
-    messages: List[ObjectInteraction]
+llm_name = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+max_memory_map = {0: "5GiB", 1: "5GiB",2: "5GiB",}
+
+# Load pretrained model
+print(f"Loading model {llm_name}") 
+llm = AutoModelForCausalLM.from_pretrained(
+    llm_name,
+    device_map="auto",
+    max_memory=max_memory_map,
+    torch_dtype=torch.float16,
+    attn_implementation="eager"
+)
+tokenizer = AutoTokenizer.from_pretrained(llm_name)
+
+llm.eval()
 
 def get_resp(text):
     messages = [
         {"role":"system","content":"Use the provided text to generate a dialogue between a user and llm model"},
         {"role":"user","content":f"{text}"}]
 
-    response = requests.post(
-        "http://localhost:11434/api/chat",
-        json={
-            "model": model_name,
-            "messages": messages,
-            "stream": False,
-            "format": ObjectDiag.model_json_schema(),
-        }
-    )
+    input_ids = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_tensors="pt", trunk)
+    in_size = input_ids.shape
     
-    resp_json = response.json()
-    return resp_json
+    # Generate model output
+    with torch.no_grad():
+        output_ids = llm.generate(
+            input_ids.cuda(0),
+            max_new_tokens=4096,
+            do_sample=False,
+            eos_token_id=tokenizer.eos_token_id
+        )
+
+    generated_text = tokenizer.decode(output_ids[0][in_size[1]:], skip_special_tokens=True)
+    messages.append({"role":"assistant","content":generated_text})
+    return messages[1:]
 
 def preprocess(examples):
     x = get_resp(examples["text"])
-    x = json.loads(x['message']['content'])
-    msgs = []
-    for m in x["messages"]:
-        msgs.append({"role":"user","content":m["user"]})
-        msgs.append({"role":"assistant","content":m["model"]})
-    return {"messages": msgs}
+    return {"messages": x}
 
 dataset_name = "wikimedia/wikipedia"
 dataset_sub_name = "20231101.bg"

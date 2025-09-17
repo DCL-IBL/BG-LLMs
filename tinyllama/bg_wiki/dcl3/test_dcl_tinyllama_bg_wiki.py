@@ -10,7 +10,8 @@ from tqdm.auto import tqdm
 import evaluate
 from peft import LoraConfig, get_peft_model
 
-llm_name = "dcl_tuned_tinyllama_wiki"
+#llm_name = "dcl_tuned_tinyllama_wiki"
+llm_name = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
 max_memory_map = {0: "5GiB", 1: "5GiB",2: "5GiB",}
 
 # Load pretrained model
