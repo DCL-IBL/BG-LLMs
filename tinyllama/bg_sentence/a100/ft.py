@@ -14,14 +14,14 @@ dataset_name = "jkralev/bg_sentence"
 dataset_sub_name = "EDUCATION"
 dataset_train_split = "train"
 tokenized_path = "tokenized_data"
-batch_size = 8
+batch_size = 16
 llm_name = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
 max_memory_map = {0: "5GiB", 1: "5GiB",2: "5GiB",}
 learning_rate = 1e-5
-num_epochs = 10
+num_epochs = 100
 save_directory = "dcl_tinyllama_bg_sentence"
 indices = None
-indices = list(range(500)) # training subset
+#indices = list(range(500)) # training subset
 
 # Load pretrained model
 print(f"Loading model {llm_name}") 
@@ -31,8 +31,7 @@ llm = AutoModelForCausalLM.from_pretrained(
 )
 tokenizer = AutoTokenizer.from_pretrained(llm_name)
 
-seq_max_length = tokenizer.model_max_length
-seq_max_length = 256
+seq_max_length = 512
 
 # Setup LoRA
 lora_config = LoraConfig(
@@ -57,11 +56,11 @@ def preprocess(raw_dataset):
                 {"role":"assistant","content":next_sent["text"]}
             ]
             tok_messages=tokenizer.apply_chat_template(messages)
-            yield {"input_ids":tok_messages[:-1],"labels":tok_messages[1:]}
+            yield {"input_ids":tok_messages["input_ids"][:-1],"labels":tok_messages["input_ids"][1:]}
             
 if os.path.exists(tokenized_path):
     print("Tokenized dataset found on disk. Loading...")
-    tokenized_dataset = load_dataset(tokenized_path)
+    tokenized_dataset = load_from_disk(tokenized_path)
 else:
     print("Tokenized dataset not found. Tokenizing now...")
     #ds = load_dataset(dataset_name, dataset_sub_name, split=dataset_train_split)
@@ -71,7 +70,7 @@ else:
     tokenized_dataset = Dataset.from_generator(preprocess,gen_kwargs={"raw_dataset":ds})
     tokenized_dataset.set_format("torch")
     tokenized_dataset.save_to_disk(tokenized_path)
-#pdb.set_trace()
+
 if indices is not None:
     tokenized_dataset = Subset(tokenized_dataset, indices)
 
@@ -88,7 +87,7 @@ def data_collator(batch):
         ins = torch.concatenate((ins,bi1),0)
         bo1 = torch.concatenate((batch[0]['labels'],pad_id*torch.ones((max_len-len1,),dtype=torch.long)),0).unsqueeze(0)
         outs = torch.concatenate((outs,bo1),0)
-    return {'input_ids':ins,'labels':outs}
+    return {'input_ids':ins.cuda(),'labels':outs.cuda()}
     
 train_dataloader = DataLoader(
     tokenized_dataset, shuffle=True, batch_size=batch_size, collate_fn=data_collator
@@ -111,7 +110,6 @@ cnt = 0
 avg_loss = 0.0
 for epoch in range(num_epochs):
     for batch in train_dataloader:
-        #batch = {k: v.to(device) for k, v in batch.items()}
         outputs = llm(**batch,use_cache=False)
         loss = outputs.loss
         loss.backward()
