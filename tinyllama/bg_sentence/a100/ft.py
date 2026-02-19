@@ -9,6 +9,7 @@ from transformers import get_scheduler
 from tqdm.auto import tqdm
 import evaluate
 from peft import LoraConfig, get_peft_model
+from trl import SFTTrainer
 
 dataset_name = "jkralev/bg_sentence"
 dataset_sub_name = "EDUCATION"
@@ -57,7 +58,7 @@ def preprocess(raw_dataset):
             ]
             tok_messages=tokenizer.apply_chat_template(messages)
             yield {"input_ids":tok_messages["input_ids"][:-1],"labels":tok_messages["input_ids"][1:]}
-            
+'''            
 if os.path.exists(tokenized_path):
     print("Tokenized dataset found on disk. Loading...")
     tokenized_dataset = load_from_disk(tokenized_path)
@@ -70,9 +71,38 @@ else:
     tokenized_dataset = Dataset.from_generator(preprocess,gen_kwargs={"raw_dataset":ds})
     tokenized_dataset.set_format("torch")
     tokenized_dataset.save_to_disk(tokenized_path)
+'''
 
-if indices is not None:
-    tokenized_dataset = Subset(tokenized_dataset, indices)
+ds = load_dataset(dataset_name)
+indices = [i for i, label in enumerate(ds['train']['domain']) if label == dataset_sub_name]
+ds = ds['train'].select(indices)
+
+#if indices is not None:
+#    tokenized_dataset = Subset(tokenized_dataset, indices)
+
+training_args = TrainingArguments(
+    output_dir=save_directory,
+    per_device_train_batch_size=batch_size,
+    gradient_accumulation_steps=batch_size,
+    num_train_epochs=num_epochs,            
+    learning_rate=2e-4,            # starting LR for LoRA adapters (often higher since only adapters update)
+    fp16=False,                     
+    logging_steps=20,             
+    save_steps=200,                
+    eval_steps=200,                
+    warmup_steps=100,              
+    weight_decay=0.01,             
+    #max_grad_norm=1.0,             
+)
+
+trainer = SFTTrainer(
+    model=llm,
+    train_dataset=ds,
+    args=training_args,
+)
+trainer.train()
+
+'''
 
 pad_id = tokenizer.convert_tokens_to_ids(tokenizer.pad_token)
 
@@ -128,3 +158,4 @@ llm = llm.merge_and_unload()
 
 llm.save_pretrained(save_directory)
 tokenizer.save_pretrained(save_directory)
+'''
