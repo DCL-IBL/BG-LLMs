@@ -100,7 +100,11 @@ trainer = SFTTrainer(
     train_dataset=ds,
     args=training_args,
 )
-trainer.train()
+trainer.train(f"{save_directory}/checkpoint-39600")
+llm = llm.merge_and_unload()
+
+llm.save_pretrained(save_directory)
+tokenizer.save_pretrained(save_directory)
 
 '''
 
