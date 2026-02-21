@@ -7,7 +7,13 @@ services:
     volumes:
       - ollama_wui:/root/.ollama
       - ./models:/local_models
-
+    #runtime: nvidia
+    devices: #amd
+      - /dev/kfd
+      - /dev/dri
+    logging:
+      options:
+        max-size: "10m"
     #restart: unless-stopped
     #tty: true  # For interactive model pulls
 
