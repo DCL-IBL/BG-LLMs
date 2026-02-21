@@ -6,8 +6,10 @@ services:
     #  - "11434:11434"  # Expose Ollama API publicly if needed
     volumes:
       - ollama_wui:/root/.ollama
+      - models:/local_models
+
     #restart: unless-stopped
-    tty: true  # For interactive model pulls
+    #tty: true  # For interactive model pulls
 
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
