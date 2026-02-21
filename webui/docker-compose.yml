@@ -6,7 +6,7 @@ services:
     #  - "11434:11434"  # Expose Ollama API publicly if needed
     volumes:
       - ollama_wui:/root/.ollama
-      - models:/local_models
+      - ./models:/local_models
 
     #restart: unless-stopped
     #tty: true  # For interactive model pulls
