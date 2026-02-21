@@ -1,0 +1,31 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    #ports:
+    #  - "11434:11434"  # Expose Ollama API publicly if needed
+    volumes:
+      - ollama_wui:/root/.ollama
+    #restart: unless-stopped
+    tty: true  # For interactive model pulls
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "1318:8080"
+    volumes:
+      - open-webui:/app/backend/data
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - WEBUI_SECRET_KEY=af2j2tj24t90galgjam24t20
+      # - WEBUI_AUTH=false
+    depends_on:
+      - ollama
+    #extra_hosts:
+    #  - "host.docker.internal:host-gateway"
+    #restart: unless-stopped
+
+volumes:
+  ollama_wui:
+  open-webui:
