@@ -1,0 +1,52 @@
+{
+  "builder_name": "csv",
+  "citation": "",
+  "config_name": "default",
+  "dataset_name": "csv",
+  "dataset_size": 304,
+  "description": "",
+  "download_size": 316,
+  "features": {
+    "Question": {
+      "dtype": "large_string",
+      "_type": "Value"
+    },
+    "Option A": {
+      "dtype": "large_string",
+      "_type": "Value"
+    },
+    "Option B": {
+      "dtype": "large_string",
+      "_type": "Value"
+    },
+    "Option C": {
+      "dtype": "large_string",
+      "_type": "Value"
+    },
+    "Option D": {
+      "dtype": "large_string",
+      "_type": "Value"
+    },
+    "Answer": {
+      "dtype": "large_string",
+      "_type": "Value"
+    }
+  },
+  "homepage": "",
+  "license": "",
+  "size_in_bytes": 620,
+  "splits": {
+    "train": {
+      "name": "train",
+      "num_bytes": 304,
+      "num_examples": 1,
+      "dataset_name": "csv"
+    }
+  },
+  "version": {
+    "version_str": "0.0.0",
+    "major": 0,
+    "minor": 0,
+    "patch": 0
+  }
+}
